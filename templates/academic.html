@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h3 style="margin-top: 0">Jadwal input nilai dosen</h3>
+    <form method="post" action="/admin/window" class="inline">
+        Buka selama <input name="menit" value="60" size="3"> menit
+        {% if csrf %}
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        {% endif %}
+        <button>Buka jadwal</button>
+    </form>
+</div>
+<div class="card" style="margin-top: 12px">
+    <h3 style="margin-top: 0">Sanksi: set nilai satu kelas</h3>
+    <form method="post" action="/admin/sanction" class="inline">
+        ID matkul <input name="course_id" size="3">
+        Nilai <input name="score" size="3">
+        <input name="alasan" placeholder="Alasan">
+        {% if csrf %}
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        {% endif %}
+        <button>Terapkan</button>
+    </form>
+</div>
+{% endblock %}

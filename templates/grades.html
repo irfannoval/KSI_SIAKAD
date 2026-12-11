@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if u['role'] == 'dosen' %}
+<p>
+    Jadwal input nilai:
+    {% if wl %}
+    <span class="chip ok">
+        terbuka {{ '%.0f'|format(wl) }} menit lagi
+    </span>
+    {% else %}
+    <span class="chip bad">ditutup akademik</span>
+    {% endif %}
+</p>
+{% endif %}
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Mahasiswa</th>
+        <th>Mata kuliah</th>
+        <th>Nilai</th>
+        <th>Status</th>
+    </tr>
+    {% for r in rows %}
+    <tr>
+        <td><a href="/grades/{{ r['id'] }}">{{ r['id'] }}</a></td>
+        <td>{{ r['nama'] }}</td>
+        <td>{{ r['cname'] }}</td>
+        <td>
+            {% if u['role'] == 'dosen' %}
+            <form method="post" action="/grades/{{ r['id'] }}/set" class="inline">
+                <input name="score" value="{{ r['score'] }}" size="3">
+                <label>
+                    <input type="checkbox" name="publish"
+                        {{ 'checked' if r['published'] }}>terbit
+                </label>
+                {% if csrf %}
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                {% endif %}
+                <button>Simpan</button>
+            </form>
+            {% else %}
+            {{ r['score'] }}
+            {% endif %}
+        </td>
+        <td>
+            <span class="chip {{ 'ok' if r['published'] else 'warn' }}">
+                {{ 'terbit' if r['published'] else 'belum terbit' }}
+            </span>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

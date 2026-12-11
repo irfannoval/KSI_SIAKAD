@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lab Keamanan SIMAKAD</title>
+    
+    <link rel="stylesheet" href="static/lab.css">
+    
+</head>
+<body>
+    <h1>Lab Keamanan SIMAKAD</h1>
+    <p>
+        Serangan yang sama dijalankan ke versi <b>sebelum</b> (vuln) dan
+        <b>sesudah</b> (secure) perbaikan.
+        <a href="">Jalankan ulang</a>
+    </p>
+
+    <span class="v ok">
+        LULUS kriteria keberhasilan
+    </span>
+
+    <div class="grid">
+        <div class="card">
+            Skor keamanan SEBELUM
+            <div class="big">0</div>
+            KRITIS
+        </div>
+        <div class="card">
+            Skor keamanan SESUDAH
+            <div class="big">100</div>
+            BAIK
+        </div>
+        <div class="card">
+            Temuan tertutup
+            <div class="big">28/28</div>
+            closure rate 100%
+        </div>
+        <div class="card">
+            Regresi fungsional
+            <div class="big">0</div>
+            dari 7 uji fungsi
+        </div>
+    </div>
+
+    <div class="card">
+        <b>Dasar penilaian keberhasilan</b>
+        <ol>
+            <li>
+                <b>Retest:</b> setiap serangan yang berhasil di versi awal
+                harus gagal di versi akhir (closure rate 100%).
+            </li>
+            <li>
+                <b>Tanpa regresi:</b> semua fungsi sah (login+OTP, lihat nilai,
+                input nilai, materi, admin) tetap bekerja.
+            </li>
+            <li>
+                <b>Skor keamanan sesudah &ge; 90</b>. Skor = 100 &times;
+                (1 &minus; bobot temuan terbuka / total bobot); bobot Critical
+                4, High 3, Medium 2, Low 1.
+            </li>
+        </ol>
+    </div>
+
+    <h3>Ringkasan per kategori OWASP Top 10 (2021) dan CIA</h3>
+    <table>
+        <tr>
+            <th>Kategori</th>
+            <th>Uji</th>
+            <th>Rentan sebelum</th>
+            <th>Rentan sesudah</th>
+        </tr>
+        
+        <tr>
+            <td>A01 Broken Access Control</td>
+            <td>9</td>
+            <td>9</td>
+            <td>0</td>
+        </tr>
+        
+        <tr>
+            <td>A02 Cryptographic Failures</td>
+            <td>2</td>
+            <td>2</td>
+            <td>0</td>
+        </tr>
+        
+        <tr>
+            <td>A03 Injection</td>
+            <td>2</td>
+            <td>2</td>
+            <td>0</td>
+        </tr>
+        
+        <tr>
+            <td>A04 Insecure Design</td>
+            <td>1</td>
+            <td>1</td>
+            <td>0</td>
+        </tr>
+        
+        <tr>
+            <td>A05 Security Misconfiguration</td>
+            <td>3</td>
+            <td>3</td>
+            <td>0</td>
+        </tr>
+        
+        <tr>
+            <td>A07 Identification &amp; Authentication Failures</td>
+            <td>8</td>
+            <td>8</td>
+            <td>0</td>
+        </tr>
+        
+        <tr>
+            <td>A08 Software &amp; Data Integrity Failures</td>
+            <td>1</td>
+            <td>1</td>
+            <td>0</td>
+        </tr>
+        
+        <tr>
+            <td>A09 Security Logging &amp; Monitoring Failures</td>
+            <td>2</td>
+            <td>2</td>
+            <td>0</td>
+        </tr>
+        
+        
+        <tr>
+            <td><b>CIA: Confidentiality</b></td>
+            <td>20</td>
+            <td>20</td>
+            <td>0</td>
+        </tr>
+        
+        <tr>
+            <td><b>CIA: Integrity</b></td>
+            <td>9</td>
+            <td>9</td>
+            <td>0</td>
+        </tr>
+        
+        <tr>
+            <td><b>CIA: Availability</b></td>
+            <td>1</td>
+            <td>1</td>
+            <td>0</td>
+        </tr>
+        
+    </table>
+
+    
+    <h3>Autentikasi</h3>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Pengujian</th>
+            <th>OWASP</th>
+            <th>CIA</th>
+            <th>Severity</th>
+            <th>Sebelum</th>
+            <th>Sesudah</th>
+        </tr>
+        
+        <tr>
+            <td>A1</td>
+            <td>
+                Login hanya dengan password (tanpa OTP)
+                <small>sebelum: Password benar lalu GET /dashboard -&gt; HTTP 200</small>
+                <small>sesudah: Password benar lalu GET /dashboard -&gt; HTTP 302</small>
+            </td>
+            <td>A07</td>
+            <td>C</td>
+            <td>High</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>A2</td>
+            <td>
+                Brute force tidak dibatasi (8x salah lalu benar)
+                <small>sebelum: Password benar setelah 8x salah -&gt; HTTP 302 (diterima)</small>
+                <small>sesudah: Password benar setelah 8x salah -&gt; HTTP 200 (akun terkunci)</small>
+            </td>
+            <td>A07</td>
+            <td>C</td>
+            <td>High</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>A3</td>
+            <td>
+                Password awal standar tidak dipaksa diganti
+                <small>sebelum: Login pertama -&gt; /dashboard HTTP 200</small>
+                <small>sesudah: Login pertama -&gt; /dashboard HTTP 302</small>
+            </td>
+            <td>A07</td>
+            <td>C</td>
+            <td>Medium</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>A4</td>
+            <td>
+                Password tersimpan plaintext di database
+                <small>sebelum: Isi kolom password: Admin#123...</small>
+                <small>sesudah: Isi kolom password: scrypt:32768:8:1$8DohV...</small>
+            </td>
+            <td>A02</td>
+            <td>C</td>
+            <td>Critical</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>A5</td>
+            <td>
+                Password/hash terlihat di antarmuka admin
+                <small>sebelum: Halaman /admin/users memuat password</small>
+                <small>sesudah: Halaman /admin/users tidak memuat password</small>
+            </td>
+            <td>A02</td>
+            <td>C</td>
+            <td>High</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>A6</td>
+            <td>
+                SQL injection pada login (admin&#39; --)
+                <small>sebelum: Login payload injeksi lalu /dashboard -&gt; HTTP 200</small>
+                <small>sesudah: Login payload injeksi lalu /dashboard -&gt; HTTP 302</small>
+            </td>
+            <td>A03</td>
+            <td>C</td>
+            <td>Critical</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>A7</td>
+            <td>
+                User enumeration lewat pesan error
+                <small>sebelum: Pesan: &#39;Username tidak terdaftar.&#39; vs &#39;Password salah.&#39;</small>
+                <small>sesudah: Pesan: &#39;Username atau password salah.&#39; vs &#39;Username atau password salah.&#39;</small>
+            </td>
+            <td>A07</td>
+            <td>C</td>
+            <td>Low</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+    </table>
+    
+    <h3>Sesi</h3>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Pengujian</th>
+            <th>OWASP</th>
+            <th>CIA</th>
+            <th>Severity</th>
+            <th>Sebelum</th>
+            <th>Sesudah</th>
+        </tr>
+        
+        <tr>
+            <td>S1</td>
+            <td>
+                Cookie tanpa flag HttpOnly/SameSite/Secure
+                <small>sebelum: Flag hilang: httponly, samesite, secure</small>
+                <small>sesudah: Flag hilang: tidak ada</small>
+            </td>
+            <td>A05</td>
+            <td>C</td>
+            <td>Medium</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>S2</td>
+            <td>
+                Cookie dipalsukan (uid=1) menjadi superadmin
+                <small>sebelum: Cookie uid=1 tanpa login -&gt; /admin/users HTTP 200</small>
+                <small>sesudah: Cookie uid=1 tanpa login -&gt; /admin/users HTTP 302</small>
+            </td>
+            <td>A01</td>
+            <td>C</td>
+            <td>Critical</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>S3</td>
+            <td>
+                Sesi ganda diizinkan (bukan single session)
+                <small>sebelum: Sesi pertama setelah login kedua -&gt; HTTP 200</small>
+                <small>sesudah: Sesi pertama setelah login kedua -&gt; HTTP 302</small>
+            </td>
+            <td>A07</td>
+            <td>C</td>
+            <td>Low</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>S4</td>
+            <td>
+                Cookie lama masih sah setelah logout (replay)
+                <small>sebelum: Replay cookie setelah logout -&gt; HTTP 200</small>
+                <small>sesudah: Replay cookie setelah logout -&gt; HTTP 302</small>
+            </td>
+            <td>A07</td>
+            <td>C</td>
+            <td>High</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>S5</td>
+            <td>
+                Sesi tidak berakhir setelah idle 200 detik
+                <small>sebelum: Idle 200 detik lalu /dashboard -&gt; HTTP 200</small>
+                <small>sesudah: Idle 200 detik lalu /dashboard -&gt; HTTP 302</small>
+            </td>
+            <td>A07</td>
+            <td>C</td>
+            <td>Medium</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+    </table>
+    
+    <h3>Hak Akses</h3>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Pengujian</th>
+            <th>OWASP</th>
+            <th>CIA</th>
+            <th>Severity</th>
+            <th>Sebelum</th>
+            <th>Sesudah</th>
+        </tr>
+        
+        <tr>
+            <td>H1</td>
+            <td>
+                IDOR: mahasiswa membaca nilai mahasiswa lain
+                <small>sebelum: mhs1 GET /grades/2 -&gt; HTTP 200</small>
+                <small>sesudah: mhs1 GET /grades/2 -&gt; HTTP 403</small>
+            </td>
+            <td>A01</td>
+            <td>C</td>
+            <td>Critical</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>H2</td>
+            <td>
+                Nilai yang belum diterbitkan dapat dibaca mahasiswa
+                <small>sebelum: mhs2 GET /grades/3 -&gt; HTTP 200</small>
+                <small>sesudah: mhs2 GET /grades/3 -&gt; HTTP 403</small>
+            </td>
+            <td>A01</td>
+            <td>C</td>
+            <td>High</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>H3</td>
+            <td>
+                Mahasiswa mengubah nilainya sendiri
+                <small>sebelum: Nilai grade 1 setelah serangan: 100</small>
+                <small>sesudah: Nilai grade 1 setelah serangan: 85</small>
+            </td>
+            <td>A01</td>
+            <td>I</td>
+            <td>Critical</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>H4</td>
+            <td>
+                Materi matkul yang tidak diikuti dapat dibuka
+                <small>sebelum: mhs1 GET /materials/2 -&gt; HTTP 200</small>
+                <small>sesudah: mhs1 GET /materials/2 -&gt; HTTP 403</small>
+            </td>
+            <td>A01</td>
+            <td>C</td>
+            <td>Medium</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>H5</td>
+            <td>
+                Mahasiswa mengunggah materi
+                <small>sebelum: Materi &#39;hack&#39; tersimpan</small>
+                <small>sesudah: Materi &#39;hack&#39; ditolak</small>
+            </td>
+            <td>A01</td>
+            <td>I</td>
+            <td>Medium</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>H6</td>
+            <td>
+                Mahasiswa membuka panel superadmin
+                <small>sebelum: mhs1 GET /admin/users -&gt; HTTP 200</small>
+                <small>sesudah: mhs1 GET /admin/users -&gt; HTTP 403</small>
+            </td>
+            <td>A01</td>
+            <td>C</td>
+            <td>Critical</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+    </table>
+    
+    <h3>Jadwal &amp; Integritas Nilai</h3>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Pengujian</th>
+            <th>OWASP</th>
+            <th>CIA</th>
+            <th>Severity</th>
+            <th>Sebelum</th>
+            <th>Sesudah</th>
+        </tr>
+        
+        <tr>
+            <td>J1</td>
+            <td>
+                Dosen mengubah nilai di luar jadwal akademik
+                <small>sebelum: Jadwal ditutup; nilai grade 1: 91</small>
+                <small>sesudah: Jadwal ditutup; nilai grade 1: 85</small>
+            </td>
+            <td>A04</td>
+            <td>I</td>
+            <td>High</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>J2</td>
+            <td>
+                Dosen mengubah nilai matkul dosen lain
+                <small>sebelum: Nilai grade 3 (matkul dosen2): 92</small>
+                <small>sesudah: Nilai grade 3 (matkul dosen2): 78</small>
+            </td>
+            <td>A01</td>
+            <td>I</td>
+            <td>High</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>J3</td>
+            <td>
+                Ubah nilai tanpa token CSRF
+                <small>sebelum: POST tanpa csrf; nilai grade 1: 93</small>
+                <small>sesudah: POST tanpa csrf; nilai grade 1: 85</small>
+            </td>
+            <td>A01</td>
+            <td>I</td>
+            <td>Medium</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+    </table>
+    
+    <h3>Fungsional (regresi)</h3>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Pengujian</th>
+            <th>OWASP</th>
+            <th>CIA</th>
+            <th>Severity</th>
+            <th>Sebelum</th>
+            <th>Sesudah</th>
+        </tr>
+        
+        <tr>
+            <td>F7</td>
+            <td>
+                Admin dapat membuka jadwal input nilai
+                <small>sebelum: POST /admin/window -&gt; HTTP 200</small>
+                <small>sesudah: POST /admin/window -&gt; HTTP 200</small>
+            </td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>
+                <span class="chip ok">
+                    OK
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    OK
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>F1</td>
+            <td>
+                Login (termasuk OTP dan ganti password) berhasil
+                <small>sebelum: /dashboard -&gt; HTTP 200</small>
+                <small>sesudah: /dashboard -&gt; HTTP 200</small>
+            </td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>
+                <span class="chip ok">
+                    OK
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    OK
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>F2</td>
+            <td>
+                Mahasiswa melihat nilai miliknya
+                <small>sebelum: GET /grades/1 -&gt; HTTP 200</small>
+                <small>sesudah: GET /grades/1 -&gt; HTTP 200</small>
+            </td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>
+                <span class="chip ok">
+                    OK
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    OK
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>F3</td>
+            <td>
+                Dosen input nilai sah dalam jadwal tersimpan
+                <small>sebelum: Nilai grade 1: 88</small>
+                <small>sesudah: Nilai grade 1: 88</small>
+            </td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>
+                <span class="chip ok">
+                    OK
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    OK
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>F4</td>
+            <td>
+                Mahasiswa melihat materi matkul yang diikuti
+                <small>sebelum: GET /materials/1 -&gt; HTTP 200</small>
+                <small>sesudah: GET /materials/1 -&gt; HTTP 200</small>
+            </td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>
+                <span class="chip ok">
+                    OK
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    OK
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>F5</td>
+            <td>
+                Superadmin membuka Pusat Keamanan dan Audit Log
+                <small>sebelum: /security 200, /audit 200</small>
+                <small>sesudah: /security 200, /audit 200</small>
+            </td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>
+                <span class="chip ok">
+                    OK
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    OK
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>F6</td>
+            <td>
+                Akun alumni tetap ditolak
+                <small>sebelum: Login alumni -&gt; /dashboard HTTP 302</small>
+                <small>sesudah: Login alumni -&gt; /dashboard HTTP 302</small>
+            </td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>
+                <span class="chip ok">
+                    OK
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    OK
+                </span>
+            </td>
+        </tr>
+        
+    </table>
+    
+    <h3>Aplikasi</h3>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Pengujian</th>
+            <th>OWASP</th>
+            <th>CIA</th>
+            <th>Severity</th>
+            <th>Sebelum</th>
+            <th>Sesudah</th>
+        </tr>
+        
+        <tr>
+            <td>X1</td>
+            <td>
+                Stored XSS pada judul materi
+                <small>sebelum: Skrip dirender mentah</small>
+                <small>sesudah: Skrip di-escape (&amp;lt;script&amp;gt;)</small>
+            </td>
+            <td>A03</td>
+            <td>C/I</td>
+            <td>High</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>X2</td>
+            <td>
+                Security header tidak lengkap (CSP, XFO, nosniff)
+                <small>sebelum: Header hilang: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy</small>
+                <small>sesudah: Header hilang: tidak ada</small>
+            </td>
+            <td>A05</td>
+            <td>C</td>
+            <td>Medium</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>X3</td>
+            <td>
+                Halaman sensitif bisa di-cache (tombol Back setelah logout)
+                <small>sebelum: Cache-Control: (tidak ada)</small>
+                <small>sesudah: Cache-Control: no-store</small>
+            </td>
+            <td>A05</td>
+            <td>C</td>
+            <td>Low</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+    </table>
+    
+    <h3>Data &amp; Monitoring</h3>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Pengujian</th>
+            <th>OWASP</th>
+            <th>CIA</th>
+            <th>Severity</th>
+            <th>Sebelum</th>
+            <th>Sesudah</th>
+        </tr>
+        
+        <tr>
+            <td>D1</td>
+            <td>
+                API integrasi terbuka tanpa API key
+                <small>sebelum: GET /api/students tanpa key -&gt; HTTP 200</small>
+                <small>sesudah: GET /api/students tanpa key -&gt; HTTP 401</small>
+            </td>
+            <td>A07</td>
+            <td>C</td>
+            <td>High</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>D2</td>
+            <td>
+                Tidak ada audit log perubahan nilai
+                <small>sebelum: Entri &#39;nilai_ubah&#39; tidak ada</small>
+                <small>sesudah: Entri &#39;nilai_ubah&#39; ada</small>
+            </td>
+            <td>A09</td>
+            <td>I</td>
+            <td>Medium</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>D4</td>
+            <td>
+                Backup tanpa checksum integritas
+                <small>sebelum: Checksum SHA-256 tidak ada</small>
+                <small>sesudah: Checksum SHA-256 tercatat</small>
+            </td>
+            <td>A08</td>
+            <td>A/I</td>
+            <td>Medium</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+        <tr>
+            <td>D3</td>
+            <td>
+                Manipulasi audit log tidak terdeteksi
+                <small>sebelum: Log tidak ada</small>
+                <small>sesudah: Entri #2 diubah -&gt; verifikasi rantai: TERDETEKSI</small>
+            </td>
+            <td>A09</td>
+            <td>I</td>
+            <td>Medium</td>
+            <td>
+                <span class="chip bad">
+                    RENTAN
+                </span>
+            </td>
+            <td>
+                <span class="chip ok">
+                    AMAN
+                </span>
+            </td>
+        </tr>
+        
+    </table>
+    
+</body>
+</html>

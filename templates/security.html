@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if not S %}
+<div class="box">
+    Mode vuln: tidak ada logging sehingga tidak ada deteksi.
+    Serangan berjalan tanpa terlihat.
+</div>
+{% endif %}
+<div class="grid">
+    {% for key in keys %}
+    <div class="card stat">
+        <b>{{ ev.get(key, 0) }}</b>
+        <span>{{ key }}</span>
+        <div class="bar"
+             style="width: {{ (ev.get(key, 0) / mx * 100)|int }}%;
+                    margin-top: 6px"></div>
+    </div>
+    {% endfor %}
+</div>
+<h3>Peringatan terbaru</h3>
+<table>
+    <tr>
+        <th>Waktu</th>
+        <th>Aktor</th>
+        <th>Peringatan</th>
+        <th>Detail</th>
+    </tr>
+    {% for r in alerts %}
+    <tr>
+        <td>{{ '%.0f'|format(r['ts']) }}</td>
+        <td>{{ r['actor'] }}</td>
+        <td>
+            <span class="chip {{ sev[r['action']][0] }}">
+                {{ sev[r['action']][1] }}
+            </span>
+        </td>
+        <td>{{ r['detail'] }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">Tidak ada peringatan.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

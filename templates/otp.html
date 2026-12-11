@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <p>Kode OTP 6 digit dikirim ke <b>{{ email }}</b>.</p>
+    <div class="box">
+        Kotak masuk simulasi: kode Anda <b>{{ code }}</b>
+    </div>
+    <form method="post">
+        <input name="code" maxlength="6" style="width: 100%">
+        <br><br>
+        <button style="width: 100%">Verifikasi</button>
+    </form>
+    <p class="err">{{ msg }}</p>
+</div>
+{% endblock %}

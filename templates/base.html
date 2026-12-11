@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% if csrf %}
+<meta name=csrf content="{{ csrf }}">
+{% endif %}
+<title>{{ title }} - SIMAKAD</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<div class="ribbon {{ mode }}">MODE {{ mode|upper }}</div>
+{% if user %}
+<div class="app">
+    <aside>
+        <div class="brand">
+            SIMAKAD
+            <small>Politeknik Negeri Indramayu</small>
+        </div>
+        {% for href, label in nav %}
+        <a href="{{ href }}">{{ label }}</a>
+        {% endfor %}
+        <a href="/change-password">Ganti password</a>
+        <div class="me">
+            {{ user['nama'] }}<br>
+            <span class="chip">{{ user['role'] }}</span>
+            <a href="/logout" style="display: inline">Keluar</a>
+        </div>
+    </aside>
+    <main>
+        <h1>{{ title }}</h1>
+{% else %}
+<div class="center">
+{% endif %}
+{% block content %}{% endblock %}
+{% if user %}
+    </main>
+</div>
+{% else %}
+</div>
+{% endif %}
+</html>

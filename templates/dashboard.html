@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<p>Selamat datang, <b>{{ u['nama'] }}</b>.</p>
+<div class="grid">
+    {% for label, value in st %}
+    <div class="card stat">
+        <b>{{ value }}</b>
+        <span>{{ label }}</span>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lab Keamanan SIMAKAD</title>
+    {% if stylesheet_href %}
+    <link rel="stylesheet" href="{{ stylesheet_href }}">
+    {% else %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='lab.css') }}">
+    {% endif %}
+</head>
+<body>
+    <h1>Lab Keamanan SIMAKAD</h1>
+    <p>
+        Serangan yang sama dijalankan ke versi <b>sebelum</b> (vuln) dan
+        <b>sesudah</b> (secure) perbaikan.
+        <a href="">Jalankan ulang</a>
+    </p>
+
+    <span class="v {{ 'ok' if s.lulus else 'bad' }}">
+        {{ 'LULUS' if s.lulus else 'BELUM LULUS' }} kriteria keberhasilan
+    </span>
+
+    <div class="grid">
+        <div class="card">
+            Skor keamanan SEBELUM
+            <div class="big">{{ s.pv }}</div>
+            {{ s.rv }}
+        </div>
+        <div class="card">
+            Skor keamanan SESUDAH
+            <div class="big">{{ s.ps }}</div>
+            {{ s.rs }}
+        </div>
+        <div class="card">
+            Temuan tertutup
+            <div class="big">{{ s.fixed }}/{{ s.found }}</div>
+            closure rate {{ s.closure }}%
+        </div>
+        <div class="card">
+            Regresi fungsional
+            <div class="big">{{ s.reg }}</div>
+            dari {{ s.nfun }} uji fungsi
+        </div>
+    </div>
+
+    <div class="card">
+        <b>Dasar penilaian keberhasilan</b>
+        <ol>
+            <li>
+                <b>Retest:</b> setiap serangan yang berhasil di versi awal
+                harus gagal di versi akhir (closure rate 100%).
+            </li>
+            <li>
+                <b>Tanpa regresi:</b> semua fungsi sah (login+OTP, lihat nilai,
+                input nilai, materi, admin) tetap bekerja.
+            </li>
+            <li>
+                <b>Skor keamanan sesudah &ge; 90</b>. Skor = 100 &times;
+                (1 &minus; bobot temuan terbuka / total bobot); bobot Critical
+                4, High 3, Medium 2, Low 1.
+            </li>
+        </ol>
+    </div>
+
+    <h3>Ringkasan per kategori OWASP Top 10 (2021) dan CIA</h3>
+    <table>
+        <tr>
+            <th>Kategori</th>
+            <th>Uji</th>
+            <th>Rentan sebelum</th>
+            <th>Rentan sesudah</th>
+        </tr>
+        {% for key, (name, before, after, total) in s.cat.items() %}
+        <tr>
+            <td>{{ key }} {{ name }}</td>
+            <td>{{ total }}</td>
+            <td>{{ before }}</td>
+            <td>{{ after }}</td>
+        </tr>
+        {% endfor %}
+        {% for label, name in [('C', 'Confidentiality'), ('I', 'Integrity'), ('A', 'Availability')] %}
+        <tr>
+            <td><b>CIA: {{ name }}</b></td>
+            <td>{{ s.cia[label][2] }}</td>
+            <td>{{ s.cia[label][0] }}</td>
+            <td>{{ s.cia[label][1] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% for group in groups %}
+    <h3>{{ group }}</h3>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Pengujian</th>
+            <th>OWASP</th>
+            <th>CIA</th>
+            <th>Severity</th>
+            <th>Sebelum</th>
+            <th>Sesudah</th>
+        </tr>
+        {% for before, after in pairs if before.grp == group %}
+        <tr>
+            <td>{{ before.id }}</td>
+            <td>
+                {{ before.title }}
+                <small>sebelum: {{ before.ev }}</small>
+                <small>sesudah: {{ after.ev }}</small>
+            </td>
+            <td>{{ before.owasp }}</td>
+            <td>{{ before.cia }}</td>
+            <td>{{ before.sev }}</td>
+            <td>
+                <span class="chip {{ 'bad' if before.bad else 'ok' }}">
+                    {{ ('RENTAN' if before.bad else 'AMAN')
+                       if before.sev != '-'
+                       else ('GAGAL' if before.bad else 'OK') }}
+                </span>
+            </td>
+            <td>
+                <span class="chip {{ 'bad' if after.bad else 'ok' }}">
+                    {{ ('RENTAN' if after.bad else 'AMAN')
+                       if before.sev != '-'
+                       else ('GAGAL' if after.bad else 'OK') }}
+                </span>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endfor %}
+</body>
+</html>

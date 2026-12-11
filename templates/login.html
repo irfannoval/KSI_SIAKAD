@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2 style="margin-top: 0">SIMAKAD &amp; E-Learning</h2>
+    <form method="post">
+        <label>Username</label><br>
+        <input name="username" style="width: 100%"><br>
+        <label>Password</label><br>
+        <input name="password" type="password" style="width: 100%"><br><br>
+        <button style="width: 100%">Masuk</button>
+    </form>
+    <p class=err>{{ msg }}</p>
+</div>
+<p style="font-size: 12px; color: #64748b">
+    Akun demo: superadmin/Super#123, admin/Admin#123,
+    dosen1, dosen2, mhs1, mhs2 (password awal: Polindra123)
+</p>
+{% endblock %}

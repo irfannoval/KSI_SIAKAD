@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<table>
+    <tr>
+        <th>Matkul</th>
+        <th>Judul</th>
+        <th>Pengunggah</th>
+    </tr>
+    {% for r in rows %}
+    <tr>
+        <td>{{ r['cname'] }}</td>
+        <td>
+            <a href="/materials/{{ r['id'] }}">
+                {% if S %}
+                {{ r['title'] }}
+                {% else %}
+                {{ r['title']|safe }}
+                {% endif %}
+            </a>
+        </td>
+        <td>{{ r['author'] }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% if u['role'] == 'dosen' %}
+<h3>Unggah materi</h3>
+<form method="post" class="inline">
+    ID matkul <input name="course_id" size="3">
+    <input name="title" placeholder="Judul">
+    {% if csrf %}
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% endif %}
+    <button>Unggah</button>
+</form>
+{% endif %}
+{% endblock %}
