@@ -16,7 +16,7 @@
             <small>Politeknik Negeri Indramayu</small>
         </div>
         {% for href, label in nav %}
-        <a href="{{ href }}">{{ label }}</a>
+        <a href="{{ href }}" {% if request.path == href %}class="active"{% endif %}>{{ label }}</a>
         {% endfor %}
         <a href="/change-password">Ganti password</a>
         <div class="me">

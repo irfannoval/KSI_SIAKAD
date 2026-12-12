@@ -1,19 +1,34 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="card">
-    <h2 style="margin-top: 0">SIMAKAD &amp; E-Learning</h2>
-    <form method="post">
-        <label>Username</label><br>
-        <input name="username" style="width: 100%"><br>
-        <label>Password</label><br>
-        <input name="password" type="password" style="width: 100%"><br><br>
-        <button style="width: 100%">Masuk</button>
-    </form>
-    <p class=err>{{ msg }}</p>
+<div class="login">
+    <section class="hero">
+        <div class="logo">SIMAKAD</div>
+        <h2>Selamat datang di SIMAKAD &amp; E-Learning</h2>
+        <p>Sistem informasi akademik Politeknik Negeri Indramayu.</p>
+        <div class="tiles">
+            <div><b>Nilai</b>Lihat dan kelola nilai</div>
+            <div><b>Materi</b>Bahan kuliah online</div>
+            <div><b>Jadwal</b>Input nilai terjadwal</div>
+            <div><b>Peran</b>Akses sesuai akun</div>
+        </div>
+    </section>
+    <section class="panel">
+        <div class="card">
+            <h2>Masuk</h2>
+            <form method="post">
+                <label>Username</label>
+                <input name="username" placeholder="Masukkan username">
+                <label>Password</label>
+                <input name="password" type="password" placeholder="Masukkan password">
+                <button>Masuk</button>
+            </form>
+            <p class=err>{{ msg }}</p>
+        </div>
+        <p class="note">
+            Akun demo: superadmin/Super#123, admin/Admin#123,
+            dosen1, dosen2, mhs1, mhs2 (password awal: Polindra123)
+        </p>
+    </section>
 </div>
-<p style="font-size: 12px; color: #64748b">
-    Akun demo: superadmin/Super#123, admin/Admin#123,
-    dosen1, dosen2, mhs1, mhs2 (password awal: Polindra123)
-</p>
 {% endblock %}
